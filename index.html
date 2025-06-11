@@ -1,0 +1,509 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Simple Chat</title>
+    <style>
+      :root {
+        --primary: #6366f1;
+        --primary-hover: #4f46e5;
+        --primary-light: #eef2ff;
+        --error: #ef4444;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --border: #e5e7eb;
+        --border-focus: #d1d5db;
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --text-primary: #111827;
+        --text-secondary: #6b7280;
+        --text-muted: #9ca3af;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md:
+          0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg:
+          0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        --radius: 12px;
+        --radius-sm: 8px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        margin: 0;
+        padding: 1rem;
+        height: 100dvh;
+        background: var(--bg);
+        color: var(--text-primary);
+        max-width: 600px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+      }
+
+      h1 {
+        color: var(--primary);
+        margin: 0 0 1rem 0;
+        font-size: 1.875rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      .section {
+        margin-bottom: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        flex-shrink: 0;
+      }
+
+      .user-info {
+        background: var(--primary-light);
+        padding: 1rem;
+        border-radius: var(--radius-sm);
+        margin-bottom: 1rem;
+        border-left: 4px solid var(--primary);
+        flex-shrink: 0;
+      }
+
+      .user-info label {
+        font-weight: 600;
+        color: var(--primary);
+        font-size: 0.875rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      #userId {
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-left: 0.5rem;
+      }
+
+      input {
+        padding: 0.875rem 1rem;
+        font-size: 1rem;
+        border: 2px solid var(--border);
+        border-radius: var(--radius-sm);
+        flex: 1;
+        min-width: 200px;
+        background: var(--surface);
+        transition: all 0.2s ease;
+        font-family: inherit;
+      }
+
+      input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgb(99 102 241 / 0.1);
+      }
+
+      input::placeholder {
+        color: var(--text-muted);
+      }
+
+      button {
+        padding: 0.875rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: var(--shadow-sm);
+        font-family: inherit;
+        position: relative;
+        overflow: hidden;
+      }
+
+      button:hover {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+      }
+
+      button:disabled {
+        background: var(--text-muted);
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      button:disabled:hover {
+        background: var(--text-muted);
+        transform: none;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .send-section {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 1rem;
+        flex-shrink: 0;
+      }
+
+      .send-section input {
+        flex: 1;
+      }
+
+      #messages {
+        list-style: none;
+        padding: 1rem;
+        margin: 1rem 0;
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: var(--bg);
+        border-radius: var(--radius-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        scroll-behavior: smooth;
+        box-shadow: 0 8px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        position: relative;
+        min-height: 0;
+      }
+
+      #messages::before {
+        content: '';
+        position: absolute;
+        top: -4px;
+        left: -4px;
+        right: -4px;
+        bottom: -4px;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+        border-radius: calc(var(--radius-sm) + 4px);
+        z-index: -1;
+      }
+
+      #messages::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      #messages::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      #messages::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+
+      #messages::-webkit-scrollbar-thumb:hover {
+        background: var(--border-focus);
+      }
+
+      #messages li {
+        max-width: 85%;
+        padding: 0.875rem 1rem;
+        border-radius: var(--radius-sm);
+        word-wrap: break-word;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        line-height: 1.5;
+        position: relative;
+        animation: slideIn 0.3s ease-out;
+        box-shadow: var(--shadow-sm);
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message-other {
+        background: var(--surface);
+        align-self: flex-start;
+        border: 1px solid var(--border);
+      }
+
+      .message-other strong {
+        color: var(--primary);
+      }
+
+      .message-self {
+        background: var(--primary);
+        color: white;
+        align-self: flex-end;
+      }
+
+      .message-self strong {
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .message-system {
+        background: none;
+        color: var(--text-muted);
+        font-size: 0.6rem;
+        font-weight: 500;
+        text-align: center;
+        align-self: center;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        display: inline-flex;
+        max-width: 100%;
+        line-height: 1.4;
+        box-shadow: none;
+        margin: 0.5rem 0;
+      }
+
+      .message-system .timestamp {
+        margin-left: 0.5rem;
+        font-size: 0.5rem;
+      }
+
+      .timestamp {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        display: block;
+        margin-top: 0.5rem;
+        opacity: 0.8;
+      }
+
+      .message-self .timestamp {
+        color: rgba(255, 255, 255, 0.7);
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 0.75rem;
+        }
+
+        h1 {
+          font-size: 1.5rem;
+        }
+
+        .section {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        input, button {
+          min-width: unset;
+        }
+
+        .user-info {
+          padding: 0.75rem;
+        }
+      }
+    </style>
+    </style>
+  </head>
+  <body>
+    <div class="user-info">
+      <label>Your User ID: <span id="userId"></span></label>
+      <button onclick="createChat()">Create New Chat</button>
+    </div>
+
+    <div class="section">
+      <input id="chatId" placeholder="Enter Chat ID (e.g., 123456)" />
+      <button onclick="joinChat()">Join Chat</button>
+    </div>
+
+    <ul id="messages"></ul>
+
+    <div class="send-section">
+      <input id="message" placeholder="Type your message..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script>
+      let userId = localStorage.getItem("userId");
+      if (!userId) {
+        userId = "User-" + Math.random().toString(36).slice(2, 7);
+        localStorage.setItem("userId", userId);
+      }
+
+      document.getElementById("userId").textContent = userId;
+
+      let source = null;
+      let isConnected = false;
+      const baseUrl = window.location.origin;
+
+      function updateConnectionState(connected) {
+        isConnected = connected;
+        const createBtn = document.querySelector(
+          'button[onclick="createChat()"]',
+        );
+        const joinBtn = document.querySelector('button[onclick="joinChat()"]');
+
+        if (createBtn) createBtn.disabled = connected;
+        if (joinBtn) joinBtn.disabled = connected;
+      }
+
+      async function createChat() {
+        try {
+          const response = await fetch(`${baseUrl}/create_chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ userId }),
+          });
+          if (!response.ok) throw new Error("Failed to create chat");
+          const { chatId } = await response.json();
+          document.getElementById("chatId").value = chatId;
+          addMessageToUI({
+            sender: "system",
+            content: `Chat created with ID: ${chatId}`,
+            timestamp: new Date().toISOString(),
+          });
+          connectToChat();
+          updateConnectionState(true);
+          updateConnectionState(true);
+        } catch (err) {
+          addMessageToUI({
+            sender: "system",
+            content: `Error: ${err.message}`,
+            timestamp: new Date().toISOString(),
+          });
+        }
+      }
+
+      async function joinChat() {
+        const chatId = document.getElementById("chatId").value;
+        if (!chatId) {
+          alert("Please enter a Chat ID");
+          return;
+        }
+
+        try {
+          const response = await fetch(`${baseUrl}/join_chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chatId, userId }),
+          });
+          if (!response.ok)
+            throw new Error(
+              (await response.json().error) || "Failed to join chat",
+            );
+          addMessageToUI({
+            sender: "system",
+            content: `Joined chat ${chatId}`,
+            timestamp: new Date().toISOString(),
+          });
+          connectToChat();
+        } catch (err) {
+          addMessageToUI({
+            sender: "system",
+            content: `Error: ${err.message}`,
+            timestamp: new Date().toISOString(),
+          });
+        }
+      }
+
+      function connectToChat() {
+        const chatId = document.getElementById("chatId").value;
+        const userId = localStorage.getItem("userId");
+        if (!chatId) return;
+        if (source) source.close();
+
+        source = new EventSource(
+          `${baseUrl}/stream?chatId=${chatId}&userId=${userId}`,
+        );
+
+        source.addEventListener("history", (event) => {
+          const messagesList = document.getElementById("messages");
+          // messagesList.innerHTML = ""; // optional clear
+          const messages = JSON.parse(event.data);
+          messages.forEach(addMessageToUI);
+        });
+
+        source.addEventListener("new_message", (event) => {
+          const message = JSON.parse(event.data);
+          addMessageToUI(message);
+        });
+
+        source.addEventListener("user_activity", (event) => {
+          const message = JSON.parse(event.data);
+          addMessageToUI(message);
+        });
+
+        source.addEventListener("error", () => {
+          console.log("SSE error, reconnecting...");
+          addMessageToUI({
+            sender: "system",
+            content: "Connection error, reconnecting...",
+            timestamp: new Date().toISOString(),
+          });
+          updateConnectionState(false);
+        });
+      }
+
+      function addMessageToUI({ sender, content, timestamp }) {
+        const li = document.createElement("li");
+        const isSystem = sender.toLowerCase() === "system";
+        const isSelf = sender === userId;
+        if (content.includes(userId)) return
+
+        li.className = isSystem
+          ? "message-system"
+          : isSelf
+            ? "message-self"
+            : "message-other";
+
+        li.innerHTML = sender === "system" ?
+        `${content}<span class="timestamp">${new Date(
+              timestamp,
+            ).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}</span>`
+        :`<strong>${sender}:</strong> ${content}<span class="timestamp">${new Date(
+              timestamp,
+            ).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}</span>`
+
+        const messages = document.getElementById("messages");
+        messages.appendChild(li);
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      async function sendMessage() {
+        const chatId = document.getElementById("chatId").value;
+        const content = document.getElementById("message").value;
+        if (!chatId || !content) {
+          alert("Chat ID and message required");
+          return;
+        }
+
+        try {
+          const response = await fetch(`${baseUrl}/send_msg`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chatId, content, sender: userId }),
+          });
+          if (!response.ok) throw new Error("Failed to send message");
+          document.getElementById("message").value = "";
+        } catch (err) {
+          addMessageToUI({
+            sender: "system",
+            content: `Error: ${err.message}`,
+            timestamp: new Date().toISOString(),
+          });
+        }
+      }
+
+      // Enter key submit
+      document.getElementById("message").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+    </script>
+  </body>
+</html>
